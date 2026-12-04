@@ -11,7 +11,7 @@
 html,body{margin:0;min-height:100%;background:#0d171e;color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 body{padding:clamp(10px,2vw,22px);background:radial-gradient(ellipse at 50% -10%,#263e48 0,#14232d 40%,#0c151c 100%)}
 button{font:inherit;color:inherit}
-.shell{max-width:1500px;margin:auto}
+.shell{max-width:1900px;margin:auto}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .crest{width:43px;height:43px;display:grid;place-items:center;border:1px solid #9e8051;border-radius:13px;background:linear-gradient(145deg,#3d4a3e,#18272b);color:#f0cd83;font-size:23px;box-shadow:0 5px 18px #0005}
@@ -22,12 +22,12 @@ button{font:inherit;color:inherit}
 .heading h2{font-family:Georgia,serif;font-size:clamp(20px,3vw,28px);font-weight:500;margin:0;color:#f0dfb8}
 .heading p{margin:5px 0 0;color:var(--muted);font-size:12px}
 .hint{color:#a6b0a9;font-size:11px;text-align:right}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px;align-items:stretch}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:stretch}
 .map-panel,.side-panel{border:1px solid #3b4b50;background:linear-gradient(145deg,#1b2c34ed,#14232ced);border-radius:17px;box-shadow:0 18px 50px #0005;overflow:hidden}
 .map-head{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid #34454b;background:#1b2b33}
 .map-head strong{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#e3d3ad;font-weight:600}
 .map-head span{font-size:10px;color:#93a4a1}
-.stage{position:relative;height:min(67vh,690px);min-height:420px;overflow:hidden;background:radial-gradient(ellipse at center,#335466 0,#213e50 54%,#192f3e 100%);touch-action:none}
+.stage{position:relative;height:min(78vh,900px);min-height:560px;overflow:hidden;background:radial-gradient(ellipse at center,#335466 0,#213e50 54%,#192f3e 100%);touch-action:none}
 #worldMap{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
 #worldMap.dragging{cursor:grabbing}
 .vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px #07131a99}
@@ -61,8 +61,8 @@ button{font:inherit;color:inherit}
 .legend-item{display:flex;align-items:center;gap:7px;font-size:10px;color:#b4c0b7}
 .legend-swatch{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #ffffff22}
 .note{margin-top:auto;border-top:1px solid #35474b;padding-top:11px;color:#8fa09b;font-size:10px;line-height:1.5}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.stage{height:58vh;min-height:390px;max-height:650px}.side-panel{display:grid;grid-template-columns:1fr 1fr;gap:13px}.side-panel .detail-section{grid-row:span 2}.side-panel .note{grid-column:1/-1}}
-@media(max-width:560px){body{padding:9px}.topbar{margin-bottom:10px}.crest{width:38px;height:38px}.top-pill{font-size:9px;padding:7px 9px}.heading{align-items:start}.heading p{max-width:230px;line-height:1.4}.hint{max-width:100px;font-size:9px}.stage{height:56vh;min-height:340px}.minimap-wrap{width:132px;bottom:10px;left:10px}.minimap-wrap span{font-size:8px}#minimap{height:69px}.compass{width:35px;height:35px;left:10px;top:10px}.controls{right:9px;top:9px}.controls button{width:30px;height:30px}.side-panel{grid-template-columns:1fr}.side-panel .detail-section{grid-row:auto}.side-panel .note{grid-column:auto}.realm-list{grid-template-columns:1fr 1fr}.map-footer{font-size:9px}.map-footer span:last-child{text-align:right}}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.stage{height:72vh;min-height:520px;max-height:850px}.side-panel{display:grid;grid-template-columns:1fr 1fr;gap:13px}.side-panel .detail-section{grid-row:span 2}.side-panel .note{grid-column:1/-1}}
+@media(max-width:560px){body{padding:9px}.topbar{margin-bottom:10px}.crest{width:38px;height:38px}.top-pill{font-size:9px;padding:7px 9px}.heading{align-items:start}.heading p{max-width:230px;line-height:1.4}.hint{max-width:100px;font-size:9px}.stage{height:72vh;min-height:470px}.minimap-wrap{width:132px;bottom:10px;left:10px}.minimap-wrap span{font-size:8px}#minimap{height:69px}.compass{width:35px;height:35px;left:10px;top:10px}.controls{right:9px;top:9px}.controls button{width:30px;height:30px}.side-panel{grid-template-columns:1fr}.side-panel .detail-section{grid-row:auto}.side-panel .note{grid-column:auto}.realm-list{grid-template-columns:1fr 1fr}.map-footer{font-size:9px}.map-footer span:last-child{text-align:right}}
 </style>
 </head>
 <body>
@@ -75,7 +75,7 @@ button{font:inherit;color:inherit}
     <div class="top-pill">WORLD ATLAS · PREVIEW</div>
   </header>
   <div class="heading">
-    <div><h2>The Known Lands</h2><p>Jelajahi bentang alam dan wilayah kerajaan Koi Kingdom.</p></div>
+    <div><h2>The Known Lands</h2><p>Jelajahi dunia Koi Kingdom dari sudut pandang atas.</p></div>
     <div class="hint">SERET PETA UNTUK BERGESER<br>PINCH / +/- UNTUK ZOOM</div>
   </div>
 
@@ -83,7 +83,7 @@ button{font:inherit;color:inherit}
     <section class="map-panel">
       <div class="map-head"><strong>World Map</strong><span>THE FOUR REALMS</span></div>
       <div class="stage" id="stage">
-        <canvas id="worldMap" aria-label="Peta dunia isometrik Koi Kingdom"></canvas>
+        <canvas id="worldMap" aria-label="Peta dunia top-down Koi Kingdom"></canvas>
         <div class="compass">N</div>
         <div class="controls">
           <button id="zoomOut" aria-label="Perkecil">−</button>
@@ -94,7 +94,7 @@ button{font:inherit;color:inherit}
         <div class="minimap-wrap"><span>World overview</span><canvas id="minimap" width="320" height="170"></canvas></div>
         <div class="vignette"></div>
       </div>
-      <div class="map-footer"><span>✦ Peta ilustratif · Dunia terbuka</span><span id="coordLabel">Wilayah: seluruh kerajaan</span></div>
+      <div class="map-footer"><span>✦ Peta top-down · Dunia terbuka</span><span id="coordLabel">Wilayah: seluruh kerajaan</span></div>
     </section>
 
     <aside class="side-panel">
@@ -138,9 +138,9 @@ const mctx=mini.getContext("2d");
 const zoomLabel=document.getElementById("zoomLabel");
 const coordLabel=document.getElementById("coordLabel");
 const infoCard=document.getElementById("infoCard");
-const COLS=48, ROWS=40, TW=58, TH=32;
-const WORLD_W=(COLS+ROWS)*TW/2;
-const WORLD_H=(COLS+ROWS)*TH/2;
+const COLS=48, ROWS=40, TW=44, TH=44;
+const WORLD_W=COLS*TW;
+const WORLD_H=ROWS*TH;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=(x,y,s)=>{let n=(x*374761393+y*668265263+s*1442695041)|0;n=(n^(n>>>13))*1274126177;return ((n^(n>>>16))>>>0)/4294967295};
 const regions=[
@@ -169,7 +169,7 @@ let camera={x:WORLD_W/2,y:WORLD_H/2};
 let dragging=false,dragStart=null,lastPinch=0;
 const pointers=new Map();
 let selected=null;
-function project(x,y){return{x:(x-y)*TW/2+ROWS*TW/2,y:(x+y)*TH/2};}
+function project(x,y){return{x:(x+.5)*TW,y:(y+.5)*TH};}
 function screenPoint(x,y){const p=project(x,y);return{x:(p.x-camera.x)*zoom+w/2,y:(p.y-camera.y)*zoom+h/2};}
 function isLand(x,y){
  if(x<0||y<0||x>=COLS||y>=ROWS)return false;
@@ -216,7 +216,8 @@ function polygon(points,fill,stroke,lineWidth){
 }
 function diamond(x,y,fill,stroke){
  const p=screenPoint(x,y),rx=TW*.5*zoom,ry=TH*.5*zoom;
- polygon([[p.x,p.y-ry],[p.x+rx,p.y],[p.x,p.y+ry],[p.x-rx,p.y]],fill,stroke,.55*zoom);
+ ctx.fillStyle=fill;ctx.fillRect(p.x-rx,p.y-ry,rx*2+.6,ry*2+.6);
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.6*zoom;ctx.strokeRect(p.x-rx,p.y-ry,rx*2,ry*2);}
 }
 function drawTerrain(){
  for(let sum=0;sum<COLS+ROWS-1;sum++){
@@ -258,7 +259,7 @@ function drawRoadDetails(){
  const bridges=riverBridgeRows.map(y=>({x:riverX(y),y:y}));
  bridges.forEach(b=>{
   const p=screenPoint(b.x,b.y);
-  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-.52);
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(0);
   ctx.fillStyle="#614e3a";ctx.fillRect(-18*zoom,-4*zoom,36*zoom,8*zoom);
   ctx.fillStyle="#b79b70";for(let i=0;i<6;i++)ctx.fillRect((-16+i*6)*zoom,-3*zoom,4.5*zoom,6*zoom);
   ctx.strokeStyle="#e0c69a";ctx.lineWidth=1.3*zoom;ctx.strokeRect(-18*zoom,-4*zoom,36*zoom,8*zoom);
@@ -312,7 +313,7 @@ function drawPins(){
   const q=screenPoint(p.x,p.y),s=zoom;
   const radius=clamp(7*s,4,8);
   ctx.save();ctx.globalAlpha=.95;
-  ctx.fillStyle="#16262c";ctx.beginPath();ctx.arc(q.x,q.y-13*s,radius+2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#16262c";ctx.beginPath();ctx.arc(q.x,q.y,radius+2,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(q.x,q.y-13*s,radius,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle="#f5e6c4";ctx.lineWidth=1.2;ctx.stroke();
   ctx.fillStyle="#fff0ca";ctx.beginPath();ctx.arc(q.x,q.y-13*s,1.7,0,Math.PI*2);ctx.fill();
@@ -337,7 +338,7 @@ function draw(){
  ctx.restore();
  ctx.save();ctx.imageSmoothingEnabled=false;
  drawTerrain();
- places.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(drawBuilding);
+ places.slice().sort((a,b)=>a.y-b.y).forEach(drawBuilding);
  drawRealmNames();drawPins();
  ctx.restore();
  drawMinimap();
@@ -345,7 +346,7 @@ function draw(){
 }
 function fitView(){
  const z=Math.min((w-30)/WORLD_W,(h-30)/WORLD_H);
- zoom=clamp(z,.075,.95);camera={x:WORLD_W/2,y:WORLD_H/2};draw();
+ zoom=clamp(z*1.22,.075,1.05);camera={x:WORLD_W/2,y:WORLD_H/2};draw();
 }
 function setZoom(next,sx=w/2,sy=h/2){
  const beforeX=camera.x+(sx-w/2)/zoom,beforeY=camera.y+(sy-h/2)/zoom;
@@ -397,7 +398,7 @@ function makeRealmList(){
  });
 }
 function hitPlace(x,y){
- for(let i=places.length-1;i>=0;i--){const p=places[i],q=screenPoint(p.x,p.y);if(Math.hypot(x-q.x,y-(q.y-13*zoom))<Math.max(17,17*zoom))return p;}
+ for(let i=places.length-1;i>=0;i--){const p=places[i],q=screenPoint(p.x,p.y);if(Math.hypot(x-q.x,y-q.y)<Math.max(17,17*zoom))return p;}
  return null;
 }
 canvas.addEventListener("pointerdown",e=>{
