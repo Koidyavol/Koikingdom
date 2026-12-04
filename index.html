@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101b24">
+<title>Koi Kingdom — World Map</title>
+<style>
+:root{color-scheme:dark;--ink:#e9e2cf;--muted:#9caaad;--gold:#e5bd72;--panel:#172630;--line:#344650;--sea:#233e50}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0d171e;color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+body{padding:clamp(10px,2vw,22px);background:radial-gradient(ellipse at 50% -10%,#263e48 0,#14232d 40%,#0c151c 100%)}
+button{font:inherit;color:inherit}
+.shell{max-width:1500px;margin:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.crest{width:43px;height:43px;display:grid;place-items:center;border:1px solid #9e8051;border-radius:13px;background:linear-gradient(145deg,#3d4a3e,#18272b);color:#f0cd83;font-size:23px;box-shadow:0 5px 18px #0005}
+.brand h1{font-family:Georgia,serif;font-size:clamp(19px,3vw,27px);font-weight:600;letter-spacing:.04em;margin:0}
+.brand p{margin:3px 0 0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#a6b2ae}
+.top-pill{border:1px solid #46555a;background:#17252c;border-radius:999px;padding:8px 12px;color:#c4c8bd;font-size:11px;letter-spacing:.08em;white-space:nowrap}
+.heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:16px 2px 10px}
+.heading h2{font-family:Georgia,serif;font-size:clamp(20px,3vw,28px);font-weight:500;margin:0;color:#f0dfb8}
+.heading p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.hint{color:#a6b0a9;font-size:11px;text-align:right}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px;align-items:stretch}
+.map-panel,.side-panel{border:1px solid #3b4b50;background:linear-gradient(145deg,#1b2c34ed,#14232ced);border-radius:17px;box-shadow:0 18px 50px #0005;overflow:hidden}
+.map-head{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid #34454b;background:#1b2b33}
+.map-head strong{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#e3d3ad;font-weight:600}
+.map-head span{font-size:10px;color:#93a4a1}
+.stage{position:relative;height:min(67vh,690px);min-height:420px;overflow:hidden;background:radial-gradient(ellipse at center,#335466 0,#213e50 54%,#192f3e 100%);touch-action:none}
+#worldMap{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#worldMap.dragging{cursor:grabbing}
+.vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px #07131a99}
+.controls{position:absolute;right:13px;top:13px;display:flex;gap:5px;padding:5px;border:1px solid #63716a88;border-radius:12px;background:#13232cdd;backdrop-filter:blur(8px)}
+.controls button{width:34px;height:32px;border:0;border-radius:8px;background:#263a43;color:#f0e0bd;font-size:18px;cursor:pointer}
+.controls button:active{background:#526052}
+.zoom-readout{align-self:center;padding:0 8px;font-size:10px;color:#c2c9bb;min-width:45px;text-align:center}
+.compass{position:absolute;top:15px;left:15px;width:42px;height:42px;border:1px solid #a9b7a477;border-radius:50%;display:grid;place-items:center;background:#13232cbf;color:#e5d7b8;font-family:Georgia,serif;font-size:12px}
+.compass:before{content:"";position:absolute;width:1px;height:25px;background:#d1b77b;transform:rotate(38deg)}
+.minimap-wrap{position:absolute;bottom:14px;left:14px;width:174px;padding:7px;border:1px solid #8a9a8a88;border-radius:12px;background:#14252cdd;box-shadow:0 7px 20px #0005;backdrop-filter:blur(6px)}
+.minimap-wrap span{display:block;margin:0 0 5px 3px;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#c9c9b5}
+#minimap{display:block;width:100%;height:91px;border-radius:7px;background:#29495b;cursor:crosshair}
+.map-footer{display:flex;justify-content:space-between;gap:12px;padding:9px 13px;border-top:1px solid #34454b;background:#182831;color:#a6b2ac;font-size:10px}
+.side-panel{padding:15px;display:flex;flex-direction:column;gap:15px}
+.panel-label{color:#d9c69d;font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
+.info-card{border:1px solid #42534f;background:linear-gradient(145deg,#23383a,#1b2c31);border-radius:12px;padding:13px}
+.info-card h3{font-family:Georgia,serif;font-size:21px;font-weight:500;margin:0 0 4px;color:#f0dfbd}
+.info-card .eyebrow{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#d3ae6a}
+.info-card p{font-size:12px;line-height:1.55;color:#b9c3b8;margin:9px 0 0}
+.loc-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.loc-meta span{font-size:10px;border:1px solid #50615b;border-radius:20px;padding:4px 7px;color:#d1d3bd}
+.realm-list{display:grid;gap:7px}
+.realm{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:9px;border:1px solid #35484d;border-radius:10px;background:#1a2b32;cursor:pointer;transition:background .15s,border-color .15s}
+.realm:hover,.realm.active{background:#2a3d3d;border-color:#9f885e}
+.realm-dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 4px #ffffff0c}
+.realm-copy{min-width:0;flex:1}
+.realm-copy strong{display:block;font-size:12px;font-weight:600}
+.realm-copy small{display:block;margin-top:2px;color:#9eada7;font-size:10px}
+.realm-arrow{color:#b8a47b;font-size:16px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:10px;color:#b4c0b7}
+.legend-swatch{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #ffffff22}
+.note{margin-top:auto;border-top:1px solid #35474b;padding-top:11px;color:#8fa09b;font-size:10px;line-height:1.5}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.stage{height:58vh;min-height:390px;max-height:650px}.side-panel{display:grid;grid-template-columns:1fr 1fr;gap:13px}.side-panel .detail-section{grid-row:span 2}.side-panel .note{grid-column:1/-1}}
+@media(max-width:560px){body{padding:9px}.topbar{margin-bottom:10px}.crest{width:38px;height:38px}.top-pill{font-size:9px;padding:7px 9px}.heading{align-items:start}.heading p{max-width:230px;line-height:1.4}.hint{max-width:100px;font-size:9px}.stage{height:56vh;min-height:340px}.minimap-wrap{width:132px;bottom:10px;left:10px}.minimap-wrap span{font-size:8px}#minimap{height:69px}.compass{width:35px;height:35px;left:10px;top:10px}.controls{right:9px;top:9px}.controls button{width:30px;height:30px}.side-panel{grid-template-columns:1fr}.side-panel .detail-section{grid-row:auto}.side-panel .note{grid-column:auto}.realm-list{grid-template-columns:1fr 1fr}.map-footer{font-size:9px}.map-footer span:last-child{text-align:right}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="crest">♜</div>
+      <div><h1>KOI KINGDOM</h1><p>Chronicles of the Four Realms</p></div>
+    </div>
+    <div class="top-pill">WORLD ATLAS · PREVIEW</div>
+  </header>
+  <div class="heading">
+    <div><h2>The Known Lands</h2><p>Jelajahi bentang alam dan wilayah kerajaan Koi Kingdom.</p></div>
+    <div class="hint">SERET PETA UNTUK BERGESER<br>PINCH / +/- UNTUK ZOOM</div>
+  </div>
+
+  <main class="layout">
+    <section class="map-panel">
+      <div class="map-head"><strong>World Map</strong><span>THE FOUR REALMS</span></div>
+      <div class="stage" id="stage">
+        <canvas id="worldMap" aria-label="Peta dunia isometrik Koi Kingdom"></canvas>
+        <div class="compass">N</div>
+        <div class="controls">
+          <button id="zoomOut" aria-label="Perkecil">−</button>
+          <div class="zoom-readout" id="zoomLabel">100%</div>
+          <button id="zoomIn" aria-label="Perbesar">+</button>
+          <button id="resetView" aria-label="Reset tampilan" title="Tampilkan seluruh dunia">⌂</button>
+        </div>
+        <div class="minimap-wrap"><span>World overview</span><canvas id="minimap" width="320" height="170"></canvas></div>
+        <div class="vignette"></div>
+      </div>
+      <div class="map-footer"><span>✦ Peta ilustratif · Dunia terbuka</span><span id="coordLabel">Wilayah: seluruh kerajaan</span></div>
+    </section>
+
+    <aside class="side-panel">
+      <section class="detail-section">
+        <div class="panel-label">Location details</div>
+        <div class="info-card" id="infoCard">
+          <div class="eyebrow">World of Koi Kingdom</div>
+          <h3>Four Realms</h3>
+          <p>Empat kerajaan besar tumbuh di satu daratan. Pilih penanda pada peta atau nama kerajaan untuk melihat wilayahnya lebih dekat.</p>
+          <div class="loc-meta"><span>4 kerajaan</span><span>1 daratan</span><span>Open world</span></div>
+        </div>
+      </section>
+      <section>
+        <div class="panel-label">The kingdoms</div>
+        <div class="realm-list" id="realmList"></div>
+      </section>
+      <section>
+        <div class="panel-label">Map legend</div>
+        <div class="legend">
+          <div class="legend-item"><i class="legend-swatch" style="background:#709b62"></i>Padang rumput</div>
+          <div class="legend-item"><i class="legend-swatch" style="background:#315c49"></i>Hutan lebat</div>
+          <div class="legend-item"><i class="legend-swatch" style="background:#668d9b"></i>Sungai & laut</div>
+          <div class="legend-item"><i class="legend-swatch" style="background:#8e7861"></i>Gunung & batu</div>
+          <div class="legend-item"><i class="legend-swatch" style="background:#c5a978"></i>Jalan utama</div>
+          <div class="legend-item"><i class="legend-swatch" style="background:#c79a58"></i>Permukiman</div>
+        </div>
+      </section>
+      <div class="note">Tahap pertama berfokus pada bentuk dunia, lingkungan, jalur penghubung, dan penanda lokasi. Fitur kehidupan dan aktivitas belum dimasukkan.</div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+const canvas=document.getElementById("worldMap");
+const ctx=canvas.getContext("2d");
+const stage=document.getElementById("stage");
+const mini=document.getElementById("minimap");
+const mctx=mini.getContext("2d");
+const zoomLabel=document.getElementById("zoomLabel");
+const coordLabel=document.getElementById("coordLabel");
+const infoCard=document.getElementById("infoCard");
+const COLS=48, ROWS=40, TW=58, TH=32;
+const WORLD_W=(COLS+ROWS)*TW/2;
+const WORLD_H=(COLS+ROWS)*TH/2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hash=(x,y,s)=>{let n=(x*374761393+y*668265263+s*1442695041)|0;n=(n^(n>>>13))*1274126177;return ((n^(n>>>16))>>>0)/4294967295};
+const regions=[
+ {id:"asteria",name:"Asteria",tag:"The Crownlands",color:"#d8b46d",center:[11,10],desc:"Dataran hijau, ladang luas, dan kota batu yang menjadi pusat pemerintahan Asteria. Jalan kerajaan menghubungkan kastel dengan desa-desa di sekitarnya.",feature:"Kastel & padang rumput",type:"castle"},
+ {id:"mizuhara",name:"Mizuhara",tag:"The Tidal Coast",color:"#73b3bc",center:[37,10],desc:"Wilayah pesisir dengan teluk biru, pelabuhan kayu, jembatan, dan kampung nelayan. Kabut laut sering menyelimuti garis pantainya.",feature:"Pelabuhan & pantai",type:"harbor"},
+ {id:"verdantia",name:"Verdantia",tag:"The Elder Wilds",color:"#79a978",center:[11,30],desc:"Kerajaan hutan tua yang dipenuhi pepohonan tinggi, sungai kecil, reruntuhan, dan tempat suci yang tersembunyi di antara akar.",feature:"Hutan purba & kuil",type:"forest"},
+ {id:"drakemont",name:"Drakemont",tag:"The Ashen March",color:"#d18c69",center:[37,30],desc:"Tanah tinggi berbatu di kaki gunung berapi. Benteng gelap berdiri di antara tebing, dataran abu, dan aliran lava.",feature:"Pegunungan & benteng",type:"mountain"}
+];
+const places=[
+ {id:"asteria",name:"Asteria",sub:"Royal Capital",x:11,y:10,region:"Asteria",kind:"castle",desc:regions[0].desc,color:regions[0].color},
+ {id:"mizuhara",name:"Port Azure",sub:"Harbor City",x:37,y:10,region:"Mizuhara",kind:"harbor",desc:"Kota pelabuhan utama Mizuhara. Dermaga kayu, gudang dagang, dan kanal kecil menghadap teluk timur.",color:regions[1].color},
+ {id:"verdantia",name:"Greenveil",sub:"Forest Settlement",x:11,y:30,region:"Verdantia",kind:"village",desc:"Permukiman kayu yang menyatu dengan hutan. Jalan setapak membelah pepohonan menuju tempat suci kuno.",color:regions[2].color},
+ {id:"drakemont",name:"Emberhold",sub:"Mountain Fortress",x:37,y:30,region:"Drakemont",kind:"fortress",desc:"Benteng batu di tanah tinggi Drakemont, menghadap punggung gunung yang mengeluarkan asap tipis.",color:regions[3].color},
+ {id:"crosswind",name:"Crosswind",sub:"Central Market",x:24,y:20,region:"Neutral Lands",kind:"market",desc:"Kota persimpangan di tengah daratan. Jalur dari empat kerajaan bertemu di pasar dan alun-alun ini.",color:"#e0c27e"},
+ {id:"moonbridge",name:"Moonbridge",sub:"Old Stone Bridge",x:28,y:11,region:"Mizuhara Border",kind:"bridge",desc:"Jembatan tua yang melintasi aliran sungai utara dan menjadi jalur menuju pesisir.",color:"#9fb7b1"},
+ {id:"elder shrine",name:"Elder Shrine",sub:"Ancient Sanctuary",x:18,y:33,region:"Verdantia",kind:"shrine",desc:"Tempat suci kecil di bawah kanopi pepohonan. Batu-batunya tertutup lumut dan akar.",color:"#a8c18e"},
+ {id:"mountcinder",name:"Mount Cinder",sub:"Volcanic Peak",x:43,y:28,region:"Drakemont",kind:"volcano",desc:"Puncak vulkanik di sisi timur Drakemont. Lerengnya berbatu dan diselimuti kabut abu.",color:"#d88665"}
+];
+const roads=[
+ [[11,10],[24,20]],[[37,10],[24,20]],[[11,30],[24,20]],[[37,30],[24,20]],
+ [[11,10],[28,11]],[[28,11],[37,10]],[[11,30],[18,33]],[[37,30],[43,28]]
+];
+const riverBridgeRows=[11,20,30];
+let w=0,h=0,dpr=1,zoom=1;
+let camera={x:WORLD_W/2,y:WORLD_H/2};
+let dragging=false,dragStart=null,lastPinch=0;
+const pointers=new Map();
+let selected=null;
+function project(x,y){return{x:(x-y)*TW/2+ROWS*TW/2,y:(x+y)*TH/2};}
+function screenPoint(x,y){const p=project(x,y);return{x:(p.x-camera.x)*zoom+w/2,y:(p.y-camera.y)*zoom+h/2};}
+function isLand(x,y){
+ if(x<0||y<0||x>=COLS||y>=ROWS)return false;
+ const dx=(x-(COLS-1)/2)/25.2,dy=(y-(ROWS-1)/2)/21.5;
+ const wobble=(hash(x,y,4)-.5)*.075;
+ return dx*dx+dy*dy<1.04+wobble;
+}
+function riverX(y){return 22+Math.sin(y*.22)*2.4+Math.sin(y*.075)*1.3;}
+function isRiver(x,y){
+ if(y<4||y>36)return false;
+ if(riverBridgeRows.some(r=>Math.abs(y-r)<.72 && Math.abs(x-riverX(r))<1.4))return false;
+ return Math.abs(x-riverX(y))<.74;
+}
+function nearestRegion(x,y){
+ let best=regions[0],bd=Infinity;
+ regions.forEach(r=>{const dx=(x-r.center[0])*1.02,dy=y-r.center[1];const d=dx*dx+dy*dy;if(d<bd){bd=d;best=r;}});
+ return best;
+}
+function nearPlace(x,y,dist){return places.some(p=>Math.hypot(p.x-x,p.y-y)<dist);}
+function roadDistance(x,y){
+ let d=999;
+ roads.forEach(r=>{const a=r[0],b=r[1],vx=b[0]-a[0],vy=b[1]-a[1],len=vx*vx+vy*vy;const t=clamp(((x-a[0])*vx+(y-a[1])*vy)/len,0,1);d=Math.min(d,Math.hypot(x-(a[0]+t*vx),y-(a[1]+t*vy)));});
+ return d;
+}
+function tileColor(x,y){
+ const reg=nearestRegion(x,y),n=hash(x,y,9),n2=hash(x,y,17);
+ if(!isLand(x,y)||isRiver(x,y))return n>.5?"#31586a":"#2d5265";
+ const shore=[[-1,0],[1,0],[0,-1],[0,1]].some(([a,b])=>!isLand(x+a,y+b));
+ if(shore)return n>.5?"#bba779":"#c5b487";
+ if(roadDistance(x,y)<.47)return n>.5?"#b29a72":"#a88f69";
+ if(reg.id==="verdantia")return ["#365d48","#3b654d","#416c50","#477253","#315641"][Math.floor(n*5)];
+ if(reg.id==="drakemont"){
+   const volc=Math.hypot((x-43)*.85,y-28);
+   if(volc<9)return ["#726759","#7c6a59","#685e54","#88715d"][Math.floor(n*4)];
+   return ["#6d7758","#77805d","#687552","#818060"][Math.floor(n*4)];
+ }
+ if(reg.id==="mizuhara")return ["#638a65","#6f976d","#789e76","#5d8568"][Math.floor(n*4)];
+ return ["#71985f","#7ba266","#83a66c","#70955d","#8da66c"][Math.floor(n*5)];
+}
+function polygon(points,fill,stroke,lineWidth){
+ ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();
+ if(fill){ctx.fillStyle=fill;ctx.fill();}
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth||1;ctx.stroke();}
+}
+function diamond(x,y,fill,stroke){
+ const p=screenPoint(x,y),rx=TW*.5*zoom,ry=TH*.5*zoom;
+ polygon([[p.x,p.y-ry],[p.x+rx,p.y],[p.x,p.y+ry],[p.x-rx,p.y]],fill,stroke,.55*zoom);
+}
+function drawTerrain(){
+ for(let sum=0;sum<COLS+ROWS-1;sum++){
+  const minX=Math.max(0,sum-(ROWS-1)),maxX=Math.min(COLS-1,sum);
+  for(let x=minX;x<=maxX;x++){
+   const y=sum-x;if(y<0||y>=ROWS)continue;
+   diamond(x,y,tileColor(x,y),null);
+   if(isRiver(x,y)){
+    const p=screenPoint(x,y);
+    ctx.strokeStyle="#9dc3c5";ctx.globalAlpha=.25;ctx.lineWidth=1.1*zoom;
+    ctx.beginPath();ctx.moveTo(p.x-7*zoom,p.y);ctx.lineTo(p.x+7*zoom,p.y-2*zoom);ctx.stroke();ctx.globalAlpha=1;
+   }
+   if(isLand(x,y)&&!isRiver(x,y)&&roadDistance(x,y)>.65&&!nearPlace(x,y,1.4)){
+    const reg=nearestRegion(x,y),chance=reg.id==="verdantia"?.31:reg.id==="drakemont"?.11:.06;
+    const r=hash(x,y,31);
+    if(r<chance)drawProp(x,y,reg,r);
+   }
+  }
+ }
+ drawRoadDetails();
+}
+function drawProp(x,y,reg,r){
+ const p=screenPoint(x,y),s=zoom;
+ if(reg.id==="verdantia"||r<.055){
+  const tall=reg.id==="verdantia"?1:0;
+  ctx.fillStyle="#182c27";ctx.beginPath();ctx.ellipse(p.x,p.y+5*s,10*s,4*s,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#654d38";ctx.fillRect(p.x-1.6*s,p.y-3*s,3.2*s,10*s);
+  const c=reg.id==="verdantia"?(r>.5?"#31543d":"#3c6948"):(r>.5?"#47714a":"#527d50");
+  ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.y-8*s,8*s,0,Math.PI*2);ctx.arc(p.x-5*s,p.y-4*s,6*s,0,Math.PI*2);ctx.arc(p.x+5*s,p.y-4*s,6*s,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#75936a";ctx.globalAlpha=.45;ctx.beginPath();ctx.arc(p.x-2*s,p.y-10*s,3*s,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ }else if(reg.id==="drakemont"&&r<.35){
+  polygon([[p.x-7*s,p.y+3*s],[p.x-2*s,p.y-7*s],[p.x+3*s,p.y+2*s]],"#766958","#554d43",.6*s);
+  polygon([[p.x+1*s,p.y+4*s],[p.x+6*s,p.y-4*s],[p.x+10*s,p.y+4*s]],"#8c7862","#554d43",.6*s);
+ }else{
+  ctx.fillStyle=r>.5?"#9eaa69":"#c2b477";ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(p.x,p.y,1.5*s,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ }
+}
+function drawRoadDetails(){
+ const bridges=riverBridgeRows.map(y=>({x:riverX(y),y:y}));
+ bridges.forEach(b=>{
+  const p=screenPoint(b.x,b.y);
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-.52);
+  ctx.fillStyle="#614e3a";ctx.fillRect(-18*zoom,-4*zoom,36*zoom,8*zoom);
+  ctx.fillStyle="#b79b70";for(let i=0;i<6;i++)ctx.fillRect((-16+i*6)*zoom,-3*zoom,4.5*zoom,6*zoom);
+  ctx.strokeStyle="#e0c69a";ctx.lineWidth=1.3*zoom;ctx.strokeRect(-18*zoom,-4*zoom,36*zoom,8*zoom);
+  ctx.restore();
+ });
+}
+function drawBuilding(place){
+ const p=screenPoint(place.x,place.y),s=zoom;
+ ctx.save();ctx.translate(p.x,p.y);
+ ctx.fillStyle="#10202788";ctx.beginPath();ctx.ellipse(0,8*s,25*s,10*s,0,0,Math.PI*2);ctx.fill();
+ if(place.kind==="volcano"){
+  polygon([[-24*s,6*s],[-4*s,-25*s],[23*s,6*s]],"#61534c","#9a7660",1*s);
+  polygon([[-7*s,-19*s],[-4*s,-25*s],[1*s,-18*s]],"#d17a54",null);
+  ctx.strokeStyle="#d18b61";ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(-1*s,-22*s);ctx.quadraticCurveTo(7*s,-34*s,4*s,-42*s);ctx.stroke();
+ }else if(place.kind==="bridge"){
+  ctx.fillStyle="#584b39";ctx.fillRect(-24*s,-3*s,48*s,7*s);
+  ctx.fillStyle="#c7ae7f";for(let i=0;i<8;i++)ctx.fillRect((-22+i*6)*s,-3*s,4*s,6*s);
+ }else{
+  const bw=place.kind==="castle"||place.kind==="fortress"?23:17,bh=place.kind==="castle"||place.kind==="fortress"?17:13;
+  polygon([[-bw*s/2,0],[0,-bh*s/2],[bw*s/2,0],[0,bh*s/2]],"#79664d","#c1a276",.7*s);
+  ctx.fillStyle=place.kind==="fortress"?"#6d6259":"#c4ae87";
+  polygon([[-bw*.38*s,-bh*.35*s],[-bw*.38*s,-bh*1.1*s],[0,-bh*1.42*s],[bw*.38*s,-bh*1.1*s],[bw*.38*s,-bh*.35*s],[0,bh*.02*s]],ctx.fillStyle,null);
+  ctx.fillStyle=place.kind==="castle"?"#8e5549":place.kind==="fortress"?"#584d49":place.kind==="harbor"?"#6b8790":place.kind==="shrine"?"#9a7651":"#8a7554";
+  polygon([[-bw*.48*s,-bh*1.06*s],[0,-bh*1.7*s],[bw*.48*s,-bh*1.06*s],[0,-bh*.42*s]],ctx.fillStyle,"#d4b27b",.6*s);
+  if(place.kind==="castle"||place.kind==="fortress"){
+   ctx.fillStyle="#bca17a";
+   for(const dx of [-bw*.42,bw*.42]){ctx.fillRect((dx-3)*s,-bh*1.75*s,6*s,14*s);polygon([[(dx-4)*s,-bh*1.75*s],[dx*s,-bh*2.22*s],[(dx+4)*s,-bh*1.75*s]],"#b78b60",null);}
+  }
+  if(place.kind==="harbor"){
+   ctx.fillStyle="#8a6d4c";ctx.fillRect(-22*s,3*s,44*s,4*s);
+   ctx.strokeStyle="#d2b47e";ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(18*s,4*s);ctx.lineTo(27*s,-9*s);ctx.stroke();
+  }
+  if(place.kind==="market"){
+   ctx.fillStyle="#ae754b";ctx.fillRect(-13*s,-14*s,9*s,11*s);ctx.fillRect(4*s,-14*s,9*s,11*s);
+   ctx.fillStyle="#d1b47c";polygon([[-15*s,-14*s],[-8*s,-22*s],[-2*s,-14*s]],"#b67750",null);polygon([[2*s,-14*s],[8*s,-22*s],[15*s,-14*s]],"#c18c55",null);
+  }
+ }
+ ctx.restore();
+}
+function drawRealmNames(){
+ regions.forEach((r)=>{
+  const p=screenPoint(r.center[0],r.center[1]);
+  const title=r.name.toUpperCase();
+  ctx.save();ctx.textAlign="center";ctx.font="600 "+Math.max(9,12*zoom)+"px Georgia";
+  ctx.shadowColor="#16251d";ctx.shadowBlur=7*zoom;ctx.fillStyle="#f0e0b8";ctx.globalAlpha=.83;
+  ctx.fillText(title,p.x,p.y-35*zoom);ctx.restore();
+ });
+}
+function drawPins(){
+ places.forEach((p)=>{
+  const q=screenPoint(p.x,p.y),s=zoom;
+  const radius=clamp(7*s,4,8);
+  ctx.save();ctx.globalAlpha=.95;
+  ctx.fillStyle="#16262c";ctx.beginPath();ctx.arc(q.x,q.y-13*s,radius+2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(q.x,q.y-13*s,radius,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#f5e6c4";ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle="#fff0ca";ctx.beginPath();ctx.arc(q.x,q.y-13*s,1.7,0,Math.PI*2);ctx.fill();
+  if(zoom>.21||["asteria","mizuhara","verdantia","drakemont","crosswind"].includes(p.id)){
+   const font=clamp(10*zoom,.1,10);
+   ctx.font="600 "+Math.max(8,font)+"px system-ui";const label=p.name;
+   const tw=ctx.measureText(label).width;
+   const bx=q.x-tw/2-6,by=q.y-31*s-Math.max(11,12*zoom);
+   ctx.fillStyle="#17272cdd";ctx.beginPath();ctx.roundRect(bx,by,tw+12,Math.max(16,15*zoom),5);ctx.fill();
+   ctx.fillStyle="#f0e3c5";ctx.textAlign="center";ctx.fillText(label,q.x,by+Math.max(11,11*zoom));
+  }
+  if(selected&&selected.id===p.id){ctx.strokeStyle="#f1d18d";ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y-13*s,14,0,Math.PI*2);ctx.stroke();}
+  ctx.restore();
+ });
+}
+function draw(){
+ if(!w||!h)return;
+ ctx.clearRect(0,0,w,h);
+ const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#315367");bg.addColorStop(1,"#1d394a");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.globalAlpha=.13;ctx.fillStyle="#aac3bd";
+ for(let i=0;i<30;i++){const x=(i*137)%w,y=(i*83)%h;ctx.beginPath();ctx.arc(x,y,1.2,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ drawTerrain();
+ places.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(drawBuilding);
+ drawRealmNames();drawPins();
+ ctx.restore();
+ drawMinimap();
+ zoomLabel.textContent=Math.round(zoom*100)+"%";
+}
+function fitView(){
+ const z=Math.min((w-30)/WORLD_W,(h-30)/WORLD_H);
+ zoom=clamp(z,.075,.95);camera={x:WORLD_W/2,y:WORLD_H/2};draw();
+}
+function setZoom(next,sx=w/2,sy=h/2){
+ const beforeX=camera.x+(sx-w/2)/zoom,beforeY=camera.y+(sy-h/2)/zoom;
+ const nz=clamp(next,.075,1.5);
+ camera.x=beforeX-(sx-w/2)/nz;camera.y=beforeY-(sy-h/2)/nz;zoom=nz;draw();
+}
+function drawMinimap(){
+ const mw=mini.width,mh=mini.height;mctx.clearRect(0,0,mw,mh);mctx.fillStyle="#2d5366";mctx.fillRect(0,0,mw,mh);
+ const pad=10,scale=Math.min((mw-pad*2)/WORLD_W,(mh-pad*2)/WORLD_H);
+ regions.forEach(r=>{
+  const p=project(r.center[0],r.center[1]);
+  mctx.fillStyle=r.color;mctx.globalAlpha=.7;mctx.beginPath();mctx.arc(pad+p.x*scale,pad+p.y*scale,15,0,Math.PI*2);mctx.fill();
+ });
+ places.forEach(p=>{const q=project(p.x,p.y);mctx.fillStyle="#f4dfaf";mctx.beginPath();mctx.arc(pad+q.x*scale,pad+q.y*scale,2.5,0,Math.PI*2);mctx.fill();});
+ const left=pad+(camera.x-w/(2*zoom))*scale,top=pad+(camera.y-h/(2*zoom))*scale;
+ const rw=w/zoom*scale,rh=h/zoom*scale;
+ mctx.strokeStyle="#f3ddb0";mctx.lineWidth=2;mctx.strokeRect(left,top,rw,rh);mctx.globalAlpha=1;
+}
+function resize(){
+ const rect=stage.getBoundingClientRect();w=rect.width;h=rect.height;dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ if(!resize.done){resize.done=true;fitView();}else draw();
+}
+function focusAt(x,y){
+ const p=project(x,y);camera.x=p.x;camera.y=p.y;zoom=Math.max(zoom,.32);draw();
+}
+function showPlace(place){
+ selected=place;
+ infoCard.innerHTML='<div class="eyebrow">'+place.region+' · '+place.sub+'</div><h3>'+place.name+'</h3><p>'+place.desc+'</p><div class="loc-meta"><span>'+place.kind+'</span><span>Map landmark</span></div>';
+ coordLabel.textContent="Lokasi: "+place.name;
+ draw();
+}
+function selectRealm(region){
+ const place=places.find(p=>p.id===region.id);
+ selected=place||null;focusAt(region.center[0],region.center[1]);
+ if(place)showPlace(place);
+ else{
+  infoCard.innerHTML='<div class="eyebrow">'+region.tag+'</div><h3>'+region.name+'</h3><p>'+region.desc+'</p><div class="loc-meta"><span>'+region.feature+'</span><span>Kingdom territory</span></div>';
+  coordLabel.textContent="Wilayah: "+region.name;
+ }
+ document.querySelectorAll(".realm").forEach(el=>el.classList.toggle("active",el.dataset.id===region.id));
+}
+function makeRealmList(){
+ const list=document.getElementById("realmList");
+ regions.forEach(r=>{
+  const b=document.createElement("button");b.className="realm";b.dataset.id=r.id;
+  b.innerHTML='<i class="realm-dot" style="background:'+r.color+'"></i><span class="realm-copy"><strong>'+r.name+'</strong><small>'+r.tag+'</small></span><span class="realm-arrow">›</span>';
+  b.addEventListener("click",()=>selectRealm(r));list.appendChild(b);
+ });
+}
+function hitPlace(x,y){
+ for(let i=places.length-1;i>=0;i--){const p=places[i],q=screenPoint(p.x,p.y);if(Math.hypot(x-q.x,y-(q.y-13*zoom))<Math.max(17,17*zoom))return p;}
+ return null;
+}
+canvas.addEventListener("pointerdown",e=>{
+ canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+ if(pointers.size===1){dragStart={x:e.offsetX,y:e.offsetY,cx:camera.x,cy:camera.y,moved:false};dragging=false;}
+ if(pointers.size===2){const a=Array.from(pointers.values());lastPinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);dragStart=null;}
+});
+canvas.addEventListener("pointermove",e=>{
+ if(!pointers.has(e.pointerId))return;
+ const old=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+ if(pointers.size>=2){
+  const a=Array.from(pointers.values()),d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+  if(lastPinch>0&&d>0)setZoom(zoom*(d/lastPinch),(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2);
+  lastPinch=d;dragging=true;return;
+ }
+ if(dragStart){
+  const dx=e.offsetX-dragStart.x,dy=e.offsetY-dragStart.y;
+  if(Math.hypot(dx,dy)>4){dragging=true;dragStart.moved=true;camera.x=dragStart.cx-dx/zoom;camera.y=dragStart.cy-dy/zoom;draw();}
+ }
+});
+function endPointer(e){
+ pointers.delete(e.pointerId);
+ if(pointers.size<2)lastPinch=0;
+ if(pointers.size===0){
+  if(dragStart&&!dragStart.moved&&!dragging){const p=hitPlace(e.offsetX,e.offsetY);if(p)showPlace(p);}
+  dragStart=null;dragging=false;
+ }
+}
+canvas.addEventListener("pointerup",endPointer);canvas.addEventListener("pointercancel",endPointer);
+canvas.addEventListener("wheel",e=>{e.preventDefault();setZoom(zoom*(e.deltaY<0?1.12:.89),e.offsetX,e.offsetY);},{passive:false});
+document.getElementById("zoomIn").addEventListener("click",()=>setZoom(zoom*1.2));
+document.getElementById("zoomOut").addEventListener("click",()=>setZoom(zoom/1.2));
+document.getElementById("resetView").addEventListener("click",fitView);
+mini.addEventListener("pointerdown",e=>{
+ const r=mini.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*mini.width,sy=(e.clientY-r.top)/r.height*mini.height;
+ const pad=10,scale=Math.min((mini.width-pad*2)/WORLD_W,(mini.height-pad*2)/WORLD_H);
+ camera.x=clamp((sx-pad)/scale,0,WORLD_W);camera.y=clamp((sy-pad)/scale,0,WORLD_H);draw();
+});
+window.addEventListener("keydown",e=>{
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","+","=","-","Home"].includes(e.key))e.preventDefault();
+ const step=70/zoom;
+ if(e.key==="ArrowUp"||e.key==="w")camera.y-=step;
+ if(e.key==="ArrowDown"||e.key==="s")camera.y+=step;
+ if(e.key==="ArrowLeft"||e.key==="a")camera.x-=step;
+ if(e.key==="ArrowRight"||e.key==="d")camera.x+=step;
+ if(e.key==="+"||e.key==="=")setZoom(zoom*1.15);
+ else if(e.key==="-")setZoom(zoom/1.15);
+ else if(e.key==="Home")fitView();
+ else draw();
+});
+makeRealmList();
+if("ResizeObserver" in window){new ResizeObserver(resize).observe(stage);}else window.addEventListener("resize",resize);
+resize();
+})();
+</script>
+</body>
+</html>
