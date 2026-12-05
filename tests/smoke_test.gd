@@ -83,10 +83,30 @@ func _run_tests() -> void:
 		_fail("Penanda catch-up warga tidak sesuai target.")
 		return
 
-	var actor_script: Script = load("res://scripts/world/citizen_actor.gd")
 	var map_script: Script = load("res://scripts/world/isometric_world.gd")
-	if actor_script == null or map_script == null:
-		_fail("Script visual warga atau peta isometrik tidak dapat dimuat.")
+	if map_script == null:
+		_fail("Script peta isometrik tidak dapat dimuat.")
+		return
+	var map_node: Node2D = map_script.new()
+	var arrival_targets: Array[Vector2] = []
+	for suffix in ["001", "002", "003"]:
+		var sample := {
+			"id": "asteria_" + suffix,
+			"kingdom_id": "asteria",
+			"job": "Pedagang",
+			"activity": "Bersosialisasi"
+		}
+		arrival_targets.append(map_node.call("get_citizen_activity_target", sample))
+	for i in range(arrival_targets.size()):
+		for j in range(i + 1, arrival_targets.size()):
+			if arrival_targets[i].distance_to(arrival_targets[j]) < 10.0:
+				_fail("Target kedatangan warga terlalu berdekatan.")
+				return
+	map_node.free()
+
+	var actor_script: Script = load("res://scripts/world/citizen_actor.gd")
+	if actor_script == null:
+		_fail("Script visual warga tidak dapat dimuat.")
 		return
 
 	print("KOI KINGDOM SMOKE TEST: PASS")
