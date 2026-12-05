@@ -24,6 +24,18 @@ var _actors: Dictionary = {}
 var _route_refresh_elapsed := 0.0
 var _selected_id := ""
 
+# Offset target agar warga tidak menumpuk pada satu titik aktivitas.
+const ARRIVAL_OFFSETS := [
+	Vector2(-18.0, -10.0),
+	Vector2(0.0, -14.0),
+	Vector2(18.0, -10.0),
+	Vector2(-22.0, 4.0),
+	Vector2(22.0, 4.0),
+	Vector2(-12.0, 16.0),
+	Vector2(12.0, 16.0),
+	Vector2(0.0, 22.0)
+]
+
 
 func _ready() -> void:
 	_spawn_citizens()
@@ -135,11 +147,19 @@ func _assign_route(actor: Node2D, citizen: Dictionary, force: bool) -> void:
 	if not force and str(actor.get_meta("route_key", "")) == route_key:
 		return
 	actor.set_meta("route_key", route_key)
-	actor.call("set_destination", get_activity_target(
+	actor.call("set_destination", get_citizen_activity_target(citizen))
+
+
+func get_citizen_activity_target(citizen: Dictionary) -> Vector2:
+	var base_target := get_activity_target(
 		str(citizen.get("kingdom_id", "")),
-		job,
-		activity
-	))
+		str(citizen.get("job", "")),
+		str(citizen.get("activity", "Santai"))
+	)
+	var citizen_id := str(citizen.get("id", ""))
+	var suffix := citizen_id.get_slice("_", -1)
+	var slot := absi(suffix.to_int()) % ARRIVAL_OFFSETS.size()
+	return base_target + ARRIVAL_OFFSETS[slot]
 
 
 func get_activity_target(kingdom_id: String, job: String, activity: String) -> Vector2:
