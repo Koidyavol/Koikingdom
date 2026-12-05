@@ -29,15 +29,16 @@ button{font:inherit;color:inherit}
 .map-head span{font-size:10px;color:#93a4a1}
 .stage{position:relative;height:min(78vh,900px);min-height:560px;overflow:hidden;background:radial-gradient(ellipse at center,#335466 0,#213e50 54%,#192f3e 100%);touch-action:none}
 #worldMap{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.people-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #worldMap.dragging{cursor:grabbing}
 .vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px #07131a99}
-.controls{position:absolute;right:13px;top:13px;display:flex;gap:5px;padding:5px;border:1px solid #63716a88;border-radius:12px;background:#13232cdd;backdrop-filter:blur(8px)}
+.controls{position:absolute;z-index:3;right:13px;top:13px;display:flex;gap:5px;padding:5px;border:1px solid #63716a88;border-radius:12px;background:#13232cdd;backdrop-filter:blur(8px)}
 .controls button{width:34px;height:32px;border:0;border-radius:8px;background:#263a43;color:#f0e0bd;font-size:18px;cursor:pointer}
 .controls button:active{background:#526052}
 .zoom-readout{align-self:center;padding:0 8px;font-size:10px;color:#c2c9bb;min-width:45px;text-align:center}
-.compass{position:absolute;top:15px;left:15px;width:42px;height:42px;border:1px solid #a9b7a477;border-radius:50%;display:grid;place-items:center;background:#13232cbf;color:#e5d7b8;font-family:Georgia,serif;font-size:12px}
+.compass{position:absolute;z-index:3;top:15px;left:15px;width:42px;height:42px;border:1px solid #a9b7a477;border-radius:50%;display:grid;place-items:center;background:#13232cbf;color:#e5d7b8;font-family:Georgia,serif;font-size:12px}
 .compass:before{content:"";position:absolute;width:1px;height:25px;background:#d1b77b;transform:rotate(38deg)}
-.minimap-wrap{position:absolute;bottom:14px;left:14px;width:174px;padding:7px;border:1px solid #8a9a8a88;border-radius:12px;background:#14252cdd;box-shadow:0 7px 20px #0005;backdrop-filter:blur(6px)}
+.minimap-wrap{position:absolute;z-index:3;bottom:14px;left:14px;width:174px;padding:7px;border:1px solid #8a9a8a88;border-radius:12px;background:#14252cdd;box-shadow:0 7px 20px #0005;backdrop-filter:blur(6px)}
 .minimap-wrap span{display:block;margin:0 0 5px 3px;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#c9c9b5}
 #minimap{display:block;width:100%;height:91px;border-radius:7px;background:#29495b;cursor:crosshair}
 .map-footer{display:flex;justify-content:space-between;gap:12px;padding:9px 13px;border-top:1px solid #34454b;background:#182831;color:#a6b2ac;font-size:10px}
@@ -101,6 +102,7 @@ button{font:inherit;color:inherit}
       <div class="map-head"><strong>World Map</strong><span>THE FOUR REALMS</span></div>
       <div class="stage" id="stage">
         <canvas id="worldMap" aria-label="Peta dunia top-down Koi Kingdom"></canvas>
+        <canvas id="peopleLayer" class="people-layer" aria-hidden="true"></canvas>
         <div class="compass">N</div>
         <div class="controls">
           <button id="zoomOut" aria-label="Perkecil">−</button>
@@ -137,6 +139,9 @@ button{font:inherit;color:inherit}
           <div class="legend-item"><i class="legend-swatch" style="background:#8e7861"></i>Gunung & batu</div>
           <div class="legend-item"><i class="legend-swatch" style="background:#c5a978"></i>Jalan utama</div>
           <div class="legend-item"><i class="legend-swatch" style="background:#c79a58"></i>Permukiman</div>
+          <div class="legend-item"><i class="legend-swatch" style="background:#e5d6a3"></i>Warga berjalan</div>
+          <div class="legend-item"><i class="legend-swatch" style="background:#a8b6c4"></i>Prajurit patroli</div>
+          <div class="legend-item"><i class="legend-swatch" style="background:#e5bd72"></i>Raja / Ratu</div>
         </div>
       </section>
       <div class="note">Data populasi, kas, pangan, penjaga, lahan tani, pajak, dan stabilitas memakai nilai awal simulasi kerajaan. Atlas ini belum membaca save game aktif.</div>
@@ -149,6 +154,8 @@ button{font:inherit;color:inherit}
 "use strict";
 const canvas=document.getElementById("worldMap");
 const ctx=canvas.getContext("2d");
+const peopleCanvas=document.getElementById("peopleLayer");
+const peopleCtx=peopleCanvas.getContext("2d");
 const stage=document.getElementById("stage");
 const mini=document.getElementById("minimap");
 const mctx=mini.getContext("2d");
@@ -367,6 +374,55 @@ function drawPins(){
   ctx.restore();
  });
 }
+
+// Visible inhabitants: looping routes around settlements, with patrols and rulers.
+const inhabitantRoutes=[
+ {civ:[[9,10],[11,8],[13,10],[11,12]],guards:[[8.5,8.5],[13.5,8.5],[13.5,12.5],[8.5,12.5]],royal:[[10,10],[11,9],[12,10],[11,11]]},
+ {civ:[[35,10],[37,8],[39,10],[37,12]],guards:[[34.5,8.5],[39.5,8.5],[39.5,12.5],[34.5,12.5]],royal:[[36,10],[37,9],[38,10],[37,11]]},
+ {civ:[[9,30],[11,28],[13,30],[11,32]],guards:[[8.5,28.5],[13.5,28.5],[13.5,32.5],[8.5,32.5]],royal:[[10,30],[11,29],[12,30],[11,31]]},
+ {civ:[[35,30],[37,28],[39,30],[37,32]],guards:[[34.5,28.5],[39.5,28.5],[39.5,32.5],[34.5,32.5]],royal:[[36,30],[37,29],[38,30],[37,31]]}
+];
+const movingPeople=[];
+inhabitantRoutes.forEach((set,ri)=>{
+ set.civ.forEach((route,idx)=>movingPeople.push({kind:"citizen",route,phase:ri*2.4+idx*1.17,speed:.19+idx*.025,colors:["#e8d7b5","#c8d8c7","#d9c2a6","#b8cbd0"]}));
+ set.guards.forEach((route,idx)=>movingPeople.push({kind:"guard",route,phase:ri*1.8+idx*.93,speed:.24+idx*.02,colors:["#7d9caf","#9aaebd","#657f91","#c1a66f"]}));
+ set.royal.forEach((route,idx)=>movingPeople.push({kind:"royal",route,phase:ri*3.1+idx*.5,speed:.12,colors:["#d7b46d"]}));
+});
+function routePosition(agent,time){
+ const route=agent.route;let lengths=[],total=0;
+ for(let i=0;i<route.length;i++){const a=route[i],b=route[(i+1)%route.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);lengths.push(len);total+=len;}
+ let distance=((time*agent.speed+agent.phase)%total+total)%total;
+ for(let i=0;i<route.length;i++){
+  if(distance<=lengths[i]){const a=route[i],b=route[(i+1)%route.length],t=lengths[i]?distance/lengths[i]:0;return{x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,angle:Math.atan2(b[1]-a[1],b[0]-a[0]),walk:time*agent.speed*7+agent.phase};}
+  distance-=lengths[i];
+ }
+ return{x:route[0][0],y:route[0][1],angle:0,walk:time};
+}
+function drawInhabitant(agent,time){
+ const pos=routePosition(agent,time),p=screenPoint(pos.x,pos.y),s=clamp(zoom,.35,1.35),gait=Math.sin(pos.walk)*1.7*s;
+ peopleCtx.save();peopleCtx.translate(p.x,p.y);peopleCtx.rotate(pos.angle);
+ peopleCtx.fillStyle="#09151b88";peopleCtx.beginPath();peopleCtx.ellipse(1*s,4*s,5*s,2.7*s,0,0,Math.PI*2);peopleCtx.fill();
+ if(agent.kind==="royal"){
+  peopleCtx.fillStyle="#7b4f39";peopleCtx.beginPath();peopleCtx.ellipse(0,1*s,4.4*s,6*s,0,0,Math.PI*2);peopleCtx.fill();
+  peopleCtx.fillStyle="#d9b56d";peopleCtx.beginPath();peopleCtx.moveTo(-4*s,-5*s);peopleCtx.lineTo(-3*s,-10*s);peopleCtx.lineTo(0,-7*s);peopleCtx.lineTo(3*s,-10*s);peopleCtx.lineTo(4*s,-5*s);peopleCtx.closePath();peopleCtx.fill();
+  peopleCtx.fillStyle="#fff0b8";peopleCtx.fillRect(-.8*s,-9*s,1.6*s,1.5*s);
+ }else if(agent.kind==="guard"){
+  peopleCtx.strokeStyle="#b6c7d0";peopleCtx.lineWidth=1.5*s;peopleCtx.beginPath();peopleCtx.moveTo(5*s,-7*s);peopleCtx.lineTo(5*s,8*s);peopleCtx.stroke();
+  peopleCtx.fillStyle="#5d7588";peopleCtx.beginPath();peopleCtx.ellipse(0,0,4.5*s,6*s,0,0,Math.PI*2);peopleCtx.fill();
+  peopleCtx.fillStyle="#a9bdc9";peopleCtx.beginPath();peopleCtx.arc(0,-5*s,3.3*s,0,Math.PI*2);peopleCtx.fill();
+  peopleCtx.fillStyle="#d7c49b";peopleCtx.beginPath();peopleCtx.ellipse(-4*s,1*s,2.2*s,3*s,0,0,Math.PI*2);peopleCtx.fill();
+ }else{
+  peopleCtx.fillStyle=agent.colors[0];peopleCtx.beginPath();peopleCtx.ellipse(0,1*s,3.7*s,5.2*s,0,0,Math.PI*2);peopleCtx.fill();
+  peopleCtx.strokeStyle="#d8c7ac";peopleCtx.lineWidth=1.7*s;peopleCtx.beginPath();peopleCtx.moveTo(-2*s,3*s);peopleCtx.lineTo(-3*s+gait,7*s);peopleCtx.moveTo(2*s,3*s);peopleCtx.lineTo(3*s-gait,7*s);peopleCtx.stroke();
+ }
+ peopleCtx.fillStyle=agent.kind==="royal"?"#f0d9b0":"#e7c8a6";peopleCtx.beginPath();peopleCtx.arc(0,-5*s,2.6*s,0,Math.PI*2);peopleCtx.fill();
+ peopleCtx.restore();
+}
+function animateInhabitants(){
+ if(w&&h){peopleCtx.clearRect(0,0,w,h);const seconds=performance.now()/1000;movingPeople.forEach(agent=>drawInhabitant(agent,seconds));}
+ requestAnimationFrame(animateInhabitants);
+}
+
 function draw(){
  if(!w||!h)return;
  ctx.clearRect(0,0,w,h);
@@ -406,6 +462,7 @@ function drawMinimap(){
 function resize(){
  const rect=stage.getBoundingClientRect();w=rect.width;h=rect.height;dpr=Math.min(window.devicePixelRatio||1,2);
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ peopleCanvas.width=Math.round(w*dpr);peopleCanvas.height=Math.round(h*dpr);peopleCtx.setTransform(dpr,0,0,dpr,0,0);
  if(!resize.done){resize.done=true;fitView();}else draw();
 }
 function focusAt(x,y){
@@ -535,6 +592,7 @@ window.addEventListener("keydown",e=>{
  else draw();
 });
 makeRealmList();
+requestAnimationFrame(animateInhabitants);
 if("ResizeObserver" in window){new ResizeObserver(resize).observe(stage);}else window.addEventListener("resize",resize);
 resize();
 })();
