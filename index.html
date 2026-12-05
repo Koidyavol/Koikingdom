@@ -43,12 +43,29 @@ button{font:inherit;color:inherit}
 .map-footer{display:flex;justify-content:space-between;gap:12px;padding:9px 13px;border-top:1px solid #34454b;background:#182831;color:#a6b2ac;font-size:10px}
 .side-panel{padding:15px;display:flex;flex-direction:column;gap:15px}
 .panel-label{color:#d9c69d;font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
-.info-card{border:1px solid #42534f;background:linear-gradient(145deg,#23383a,#1b2c31);border-radius:12px;padding:13px}
-.info-card h3{font-family:Georgia,serif;font-size:21px;font-weight:500;margin:0 0 4px;color:#f0dfbd}
-.info-card .eyebrow{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#d3ae6a}
-.info-card p{font-size:12px;line-height:1.55;color:#b9c3b8;margin:9px 0 0}
+.info-card{border:1px solid #59675b;background:linear-gradient(150deg,#263c3b,#192b31);border-radius:14px;padding:14px;box-shadow:inset 0 1px #ffffff09}
+.info-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.info-crest{width:40px;height:40px;display:grid;place-items:center;flex:none;border:1px solid #a58a5d;border-radius:11px;background:linear-gradient(145deg,#475448,#263638);color:#efd49b;font-size:21px}
+.info-heading{min-width:0;flex:1}
+.info-card h3{font-family:Georgia,serif;font-size:21px;font-weight:500;margin:3px 0 0;color:#f0dfbd}
+.info-card .eyebrow{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:#d3ae6a}
+.info-card p{font-size:12px;line-height:1.55;color:#b9c3b8;margin:8px 0 0}
+.kingdom-summary{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.kingdom-summary>div,.kingdom-stat{min-width:0;border:1px solid #425650;border-radius:9px;background:#14282c88;padding:9px}
+.kingdom-summary small,.kingdom-stat small{display:block;color:#9eafa5;font-size:9px;letter-spacing:.11em;text-transform:uppercase;margin-bottom:4px}
+.kingdom-summary strong,.kingdom-stat strong{display:block;color:#eee1c4;font-size:11px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.kingdom-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.kingdom-stat strong{font-size:13px;font-variant-numeric:tabular-nums}
+.stability-box{margin-top:10px;padding:10px;border:1px solid #425650;border-radius:9px;background:#14282c88}
+.stability-top{display:flex;justify-content:space-between;gap:8px;color:#c6d0c4;font-size:10px}
+.stability-top strong{color:#f0d6a0;font-variant-numeric:tabular-nums}
+.stability-track{height:6px;margin-top:7px;border-radius:99px;background:#0d1b20;overflow:hidden}
+.stability-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#b18a55,#d7bd7b)}
+.info-caption{margin-top:9px;color:#8fa19a;font-size:9px;line-height:1.45}
 .loc-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .loc-meta span{font-size:10px;border:1px solid #50615b;border-radius:20px;padding:4px 7px;color:#d1d3bd}
+.inline-action{margin-top:10px;padding:8px 10px;border:1px solid #87754f;border-radius:9px;background:#34433b;color:#f1dfb9;font-size:10px;cursor:pointer}
+.inline-action:active{background:#526052}
 .realm-list{display:grid;gap:7px}
 .realm{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:9px;border:1px solid #35484d;border-radius:10px;background:#1a2b32;cursor:pointer;transition:background .15s,border-color .15s}
 .realm:hover,.realm.active{background:#2a3d3d;border-color:#9f885e}
@@ -122,7 +139,7 @@ button{font:inherit;color:inherit}
           <div class="legend-item"><i class="legend-swatch" style="background:#c79a58"></i>Permukiman</div>
         </div>
       </section>
-      <div class="note">Tahap pertama berfokus pada bentuk dunia, lingkungan, jalur penghubung, dan penanda lokasi. Fitur kehidupan dan aktivitas belum dimasukkan.</div>
+      <div class="note">Data populasi, kas, pangan, penjaga, lahan tani, pajak, dan stabilitas memakai nilai awal simulasi kerajaan. Atlas ini belum membaca save game aktif.</div>
     </aside>
   </main>
 </div>
@@ -144,10 +161,10 @@ const WORLD_H=ROWS*TH;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=(x,y,s)=>{let n=(x*374761393+y*668265263+s*1442695041)|0;n=(n^(n>>>13))*1274126177;return ((n^(n>>>16))>>>0)/4294967295};
 const regions=[
- {id:"asteria",name:"Asteria",tag:"The Crownlands",color:"#d8b46d",center:[11,10],desc:"Dataran hijau, ladang luas, dan kota batu yang menjadi pusat pemerintahan Asteria. Jalan kerajaan menghubungkan kastel dengan desa-desa di sekitarnya.",feature:"Kastel & padang rumput",type:"castle"},
- {id:"mizuhara",name:"Mizuhara",tag:"The Tidal Coast",color:"#73b3bc",center:[37,10],desc:"Wilayah pesisir dengan teluk biru, pelabuhan kayu, jembatan, dan kampung nelayan. Kabut laut sering menyelimuti garis pantainya.",feature:"Pelabuhan & pantai",type:"harbor"},
- {id:"verdantia",name:"Verdantia",tag:"The Elder Wilds",color:"#79a978",center:[11,30],desc:"Kerajaan hutan tua yang dipenuhi pepohonan tinggi, sungai kecil, reruntuhan, dan tempat suci yang tersembunyi di antara akar.",feature:"Hutan purba & kuil",type:"forest"},
- {id:"drakemont",name:"Drakemont",tag:"The Ashen March",color:"#d18c69",center:[37,30],desc:"Tanah tinggi berbatu di kaki gunung berapi. Benteng gelap berdiri di antara tebing, dataran abu, dan aliran lava.",feature:"Pegunungan & benteng",type:"mountain"}
+ {id:"asteria",name:"Asteria",tag:"The Crownlands",color:"#d8b46d",center:[11,10],desc:"Dataran hijau, ladang luas, dan kota batu yang menjadi pusat pemerintahan Asteria. Jalan kerajaan menghubungkan kastel dengan desa-desa di sekitarnya.",feature:"Kastel & padang rumput",type:"castle",emblem:"♜",capital:"Royal Capital",ruler:"Ratu Elara",population:1200,treasury:4200,food:5200,farms:12,guards:18,tax:2.0,stability:78},
+ {id:"mizuhara",name:"Mizuhara",tag:"The Tidal Coast",color:"#73b3bc",center:[37,10],desc:"Wilayah pesisir dengan teluk biru, pelabuhan kayu, jembatan, dan kampung nelayan. Kabut laut sering menyelimuti garis pantainya.",feature:"Pelabuhan & pantai",type:"harbor",emblem:"⚓",capital:"Port Azure",ruler:"Raja Haruto",population:980,treasury:3900,food:4600,farms:10,guards:16,tax:2.2,stability:82},
+ {id:"verdantia",name:"Verdantia",tag:"The Elder Wilds",color:"#79a978",center:[11,30],desc:"Kerajaan hutan tua yang dipenuhi pepohonan tinggi, sungai kecil, reruntuhan, dan tempat suci yang tersembunyi di antara akar.",feature:"Hutan purba & kuil",type:"forest",emblem:"❧",capital:"Greenveil",ruler:"Ratu Sylva",population:1100,treasury:3600,food:5000,farms:14,guards:14,tax:1.8,stability:86},
+ {id:"drakemont",name:"Drakemont",tag:"The Ashen March",color:"#d18c69",center:[37,30],desc:"Tanah tinggi berbatu di kaki gunung berapi. Benteng gelap berdiri di antara tebing, dataran abu, dan aliran lava.",feature:"Pegunungan & benteng",type:"mountain",emblem:"⛨",capital:"Emberhold",ruler:"Raja Kael",population:870,treasury:5100,food:4100,farms:9,guards:22,tax:2.5,stability:74}
 ];
 const places=[
  {id:"asteria",name:"Asteria",sub:"Royal Capital",x:11,y:10,region:"Asteria",kind:"castle",desc:regions[0].desc,color:regions[0].color},
@@ -394,26 +411,59 @@ function resize(){
 function focusAt(x,y){
  const p=project(x,y);camera.x=p.x;camera.y=p.y;zoom=Math.max(zoom,.32);draw();
 }
+function formatNumber(value){return new Intl.NumberFormat("id-ID").format(value);}
+function regionForPlace(place){
+ return regions.find(r=>place.id===r.id||place.region===r.name||place.region.startsWith(r.name+" "))||null;
+}
+function setActiveRealm(id){
+ document.querySelectorAll(".realm").forEach(el=>{
+  const active=el.dataset.id===id;
+  el.classList.toggle("active",active);
+  el.setAttribute("aria-pressed",active?"true":"false");
+ });
+}
+function kingdomStatsMarkup(region){
+ return '<div class="kingdom-stats">'+
+  '<div class="kingdom-stat"><small>Penduduk</small><strong>'+formatNumber(region.population)+' jiwa</strong></div>'+
+  '<div class="kingdom-stat"><small>Perbendaharaan</small><strong>'+formatNumber(region.treasury)+' emas</strong></div>'+
+  '<div class="kingdom-stat"><small>Stok pangan</small><strong>'+formatNumber(region.food)+'</strong></div>'+
+  '<div class="kingdom-stat"><small>Penjaga</small><strong>'+formatNumber(region.guards)+' orang</strong></div>'+
+  '<div class="kingdom-stat"><small>Lahan tani</small><strong>'+formatNumber(region.farms)+' lahan</strong></div>'+
+  '<div class="kingdom-stat"><small>Pajak harian</small><strong>'+region.tax.toFixed(1)+'%</strong></div>'+
+ '</div><div class="stability-box"><div class="stability-top"><span>STABILITAS KERAJAAN</span><strong>'+region.stability+' / 100</strong></div><div class="stability-track"><div class="stability-fill" style="width:'+region.stability+'%"></div></div></div><div class="info-caption">Angka menunjukkan kondisi awal dari data simulasi kerajaan.</div>';
+}
+function renderRealmInfo(region){
+ infoCard.innerHTML='<div class="info-head"><div class="info-crest">'+region.emblem+'</div><div class="info-heading"><div class="eyebrow">'+region.tag+' · KERAJAAN</div><h3>'+region.name+'</h3></div></div>'+
+  '<p>'+region.desc+'</p>'+
+  '<div class="kingdom-summary"><div><small>Penguasa</small><strong>'+region.ruler+'</strong></div><div><small>Ibu kota</small><strong>'+region.capital+'</strong></div></div>'+
+  kingdomStatsMarkup(region)+
+  '<div class="loc-meta"><span>'+region.feature+'</span><span>Wilayah kerajaan</span></div>';
+ coordLabel.textContent="Kerajaan: "+region.name;
+}
 function showPlace(place){
  selected=place;
- infoCard.innerHTML='<div class="eyebrow">'+place.region+' · '+place.sub+'</div><h3>'+place.name+'</h3><p>'+place.desc+'</p><div class="loc-meta"><span>'+place.kind+'</span><span>Map landmark</span></div>';
+ const region=regionForPlace(place);
+ setActiveRealm(region?region.id:"");
+ infoCard.innerHTML='<div class="info-head"><div class="info-crest">'+(region?region.emblem:"⌖")+'</div><div class="info-heading"><div class="eyebrow">'+place.region+' · '+place.sub+'</div><h3>'+place.name+'</h3></div></div>'+
+  '<p>'+place.desc+'</p>'+
+  (region?'<div class="kingdom-summary"><div><small>Kerajaan</small><strong>'+region.name+'</strong></div><div><small>Penguasa</small><strong>'+region.ruler+'</strong></div></div>'+kingdomStatsMarkup(region)+'<button class="inline-action" id="showKingdomDetails">Buka informasi kerajaan lengkap →</button>':'<div class="loc-meta"><span>'+place.kind+'</span><span>Landmark peta</span></div>');
+ const kingdomButton=document.getElementById("showKingdomDetails");
+ if(kingdomButton)kingdomButton.addEventListener("click",()=>selectRealm(region));
  coordLabel.textContent="Lokasi: "+place.name;
  draw();
 }
 function selectRealm(region){
  const place=places.find(p=>p.id===region.id);
- selected=place||null;focusAt(region.center[0],region.center[1]);
- if(place)showPlace(place);
- else{
-  infoCard.innerHTML='<div class="eyebrow">'+region.tag+'</div><h3>'+region.name+'</h3><p>'+region.desc+'</p><div class="loc-meta"><span>'+region.feature+'</span><span>Kingdom territory</span></div>';
-  coordLabel.textContent="Wilayah: "+region.name;
- }
- document.querySelectorAll(".realm").forEach(el=>el.classList.toggle("active",el.dataset.id===region.id));
+ selected=place||null;
+ focusAt(region.center[0],region.center[1]);
+ renderRealmInfo(region);
+ setActiveRealm(region.id);
 }
 function makeRealmList(){
  const list=document.getElementById("realmList");
  regions.forEach(r=>{
   const b=document.createElement("button");b.className="realm";b.dataset.id=r.id;
+  b.type="button";b.setAttribute("aria-pressed","false");b.setAttribute("aria-label","Lihat informasi kerajaan "+r.name);
   b.innerHTML='<i class="realm-dot" style="background:'+r.color+'"></i><span class="realm-copy"><strong>'+r.name+'</strong><small>'+r.tag+'</small></span><span class="realm-arrow">›</span>';
   b.addEventListener("click",()=>selectRealm(r));list.appendChild(b);
  });
@@ -421,6 +471,16 @@ function makeRealmList(){
 function hitPlace(x,y){
  for(let i=places.length-1;i>=0;i--){const p=places[i],q=screenPoint(p.x,p.y);if(Math.hypot(x-q.x,y-q.y)<Math.max(17,17*zoom))return p;}
  return null;
+}
+function hitRegion(x,y){
+ const worldX=camera.x+(x-w/2)/zoom;
+ const worldY=camera.y+(y-h/2)/zoom;
+ const tileX=Math.floor(worldX/TW),tileY=Math.floor(worldY/TH);
+ if(!isLand(tileX,tileY)||isRiver(tileX,tileY))return null;
+ const region=nearestRegion(tileX,tileY);
+ const distance=Math.hypot((tileX-region.center[0])*1.02,tileY-region.center[1]);
+ if(distance>13.8||Math.hypot(tileX-24,tileY-20)<3.2)return null;
+ return region;
 }
 canvas.addEventListener("pointerdown",e=>{
  canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
@@ -444,7 +504,11 @@ function endPointer(e){
  pointers.delete(e.pointerId);
  if(pointers.size<2)lastPinch=0;
  if(pointers.size===0){
-  if(dragStart&&!dragStart.moved&&!dragging){const p=hitPlace(e.offsetX,e.offsetY);if(p)showPlace(p);}
+  if(dragStart&&!dragStart.moved&&!dragging){
+   const p=hitPlace(e.offsetX,e.offsetY);
+   if(p)showPlace(p);
+   else{const region=hitRegion(e.offsetX,e.offsetY);if(region)selectRealm(region);}
+  }
   dragStart=null;dragging=false;
  }
 }
