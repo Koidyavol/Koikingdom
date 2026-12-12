@@ -156,8 +156,9 @@ func get_citizen_activity_target(citizen: Dictionary) -> Vector2:
 		str(citizen.get("job", "")),
 		str(citizen.get("activity", "Santai"))
 	)
-	var citizen_id := str(citizen.get("id", ""))
-	var suffix := citizen_id.get_slice("_", -1)
+	var citizen_id := str(citizen.get("id", ""))	
+	var id_parts := citizen_id.split("_")
+	var suffix := id_parts[id_parts.size() - 1] if not id_parts.is_empty() else citizen_id
 	var slot := absi(suffix.to_int()) % ARRIVAL_OFFSETS.size()
 	return base_target + ARRIVAL_OFFSETS[slot]
 
