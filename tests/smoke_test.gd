@@ -104,6 +104,22 @@ func _run_tests() -> void:
 				return
 	map_node.free()
 
+
+	var pathfinder_script: Script = load("res://scripts/world/citizen_pathfinder.gd")
+	if pathfinder_script == null:
+		_fail("Modul pathfinding warga tidak dapat dimuat.")
+		return
+	var pathfinder: RefCounted = pathfinder_script.new()
+	var obstacle_center: Vector2 = CitizenManager.KINGDOM_CENTERS["asteria"] + Vector2(-35.0, -7.0)
+	var route: PackedVector2Array = pathfinder.call("find_path", Vector2(-250.0, -120.0), Vector2(-100.0, 10.0))
+	if route.size() < 2:
+		_fail("Pathfinding tidak menghasilkan rute.")
+		return
+	for waypoint in route:
+		if not pathfinder.call("is_walkable", waypoint):
+			_fail("Rute warga melewati area bangunan.")
+			return
+
 	var actor_script: Script = load("res://scripts/world/citizen_actor.gd")
 	if actor_script == null:
 		_fail("Script visual warga tidak dapat dimuat.")
