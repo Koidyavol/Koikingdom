@@ -3,6 +3,7 @@ extends Node2D
 signal citizen_selected(citizen_id: String)
 
 const CITIZEN_ACTOR_SCRIPT = preload("res://scripts/world/citizen_actor.gd")
+const PATHFINDER_SCRIPT = preload("res://scripts/world/citizen_pathfinder.gd")
 const TILE_WIDTH := 64.0
 const TILE_HEIGHT := 32.0
 const MAP_COLUMNS := 14
@@ -21,6 +22,7 @@ const KINGDOM_COLORS := {
 }
 
 var _actors: Dictionary = {}
+var _pathfinder: RefCounted
 var _route_refresh_elapsed := 0.0
 var _selected_id := ""
 
@@ -38,6 +40,7 @@ const ARRIVAL_OFFSETS := [
 
 
 func _ready() -> void:
+	_pathfinder = PATHFINDER_SCRIPT.new()
 	_spawn_citizens()
 	if not SimulationClock.minute_advanced.is_connected(_on_minute_advanced):
 		SimulationClock.minute_advanced.connect(_on_minute_advanced)
@@ -147,7 +150,7 @@ func _assign_route(actor: Node2D, citizen: Dictionary, force: bool) -> void:
 	if not force and str(actor.get_meta("route_key", "")) == route_key:
 		return
 	actor.set_meta("route_key", route_key)
-	actor.call("set_destination", get_citizen_activity_target(citizen))
+	actor.call("set_path", _pathfinder.call("find_path", actor.position, get_citizen_activity_target(citizen)))
 
 
 func get_citizen_activity_target(citizen: Dictionary) -> Vector2:
