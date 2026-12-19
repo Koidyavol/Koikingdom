@@ -32,7 +32,8 @@ func find_path(from_position: Vector2, to_position: Vector2) -> PackedVector2Arr
 	var result := PackedVector2Array()
 	for point_id in ids:
 		result.append(_cell_position(point_id % COLS, int(point_id / COLS)))
-	result[result.size() - 1] = to_position
+	if is_walkable(to_position):
+		result[result.size() - 1] = to_position
 	return result
 
 
