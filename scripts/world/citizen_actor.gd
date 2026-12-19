@@ -4,22 +4,31 @@ const WALK_SPEED := 54.0
 
 var citizen: Dictionary = {}
 var target_position := Vector2.ZERO
+var _waypoints := PackedVector2Array()
+var _waypoint_index := 0
 var is_selected := false
 
 
 func configure(data: Dictionary) -> void:
 	citizen = data
-	position = Vector2(
-		float(citizen.get("map_x", 0.0)),
-		float(citizen.get("map_y", 0.0))
-	)
+	position = Vector2(float(citizen.get("map_x", 0.0)), float(citizen.get("map_y", 0.0)))
 	target_position = position
 	z_index = clampi(int(position.y), -1000, 1000)
 	queue_redraw()
 
 
 func set_destination(destination: Vector2) -> void:
+	_waypoints = PackedVector2Array([destination])
+	_waypoint_index = 0
 	target_position = destination
+
+
+func set_path(path: PackedVector2Array) -> void:
+	_waypoints = path
+	_waypoint_index = 0
+	if _waypoints.is_empty():
+		return
+	target_position = _waypoints[0]
 
 
 func set_selected(value: bool) -> void:
@@ -30,19 +39,22 @@ func set_selected(value: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	var difference := target_position - position
+	if _waypoint_index >= _waypoints.size():
+		return
+	var difference := _waypoints[_waypoint_index] - position
 	var distance := difference.length()
-	if distance > 0.5:
-		var step := WALK_SPEED * maxf(delta, 0.0)
-		position += difference.normalized() * minf(step, distance)
-		citizen["map_x"] = position.x
-		citizen["map_y"] = position.y
-		z_index = clampi(int(position.y), -1000, 1000)
-		queue_redraw()
+	var step := WALK_SPEED * maxf(delta, 0.0)
+	if distance <= maxf(step, 0.75):
+		position = _waypoints[_waypoint_index]
+		_waypoint_index += 1
+		if _waypoint_index < _waypoints.size():
+			target_position = _waypoints[_waypoint_index]
 	else:
-		position = target_position
-		citizen["map_x"] = position.x
-		citizen["map_y"] = position.y
+		position += difference.normalized() * step
+	citizen["map_x"] = position.x
+	citizen["map_y"] = position.y
+	z_index = clampi(int(position.y), -1000, 1000)
+	queue_redraw()
 
 
 func _draw() -> void:
