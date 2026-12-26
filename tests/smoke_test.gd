@@ -120,6 +120,23 @@ func _run_tests() -> void:
 			_fail("Rute warga melewati area bangunan.")
 			return
 
+	var outside_route: PackedVector2Array = pathfinder.call(
+		"find_path", Vector2(-250.0, -120.0), Vector2(900.0, 900.0)
+	)
+	if not outside_route.is_empty():
+		_fail("Pathfinder tidak boleh membuat rute untuk tujuan di luar peta.")
+		return
+	var blocked_route: PackedVector2Array = pathfinder.call(
+		"find_path", Vector2(-250.0, -120.0), obstacle_center
+	)
+	if blocked_route.is_empty():
+		_fail("Tujuan bangunan seharusnya diarahkan ke sel jalan terdekat.")
+		return
+	for waypoint in blocked_route:
+		if not pathfinder.call("is_walkable", waypoint):
+			_fail("Rute menuju bangunan berakhir di area terlarang.")
+			return
+
 	var actor_script: Script = load("res://scripts/world/citizen_actor.gd")
 	if actor_script == null:
 		_fail("Script visual warga tidak dapat dimuat.")
