@@ -40,7 +40,7 @@ tests/
 
 1. **Simulasi dipisah dari visual.** WorldManager mengurus ekonomi kerajaan; CitizenManager mengurus identitas, kebutuhan, dan aktivitas; IsometricWorld hanya mengatur visual peta serta rute; CitizenActor hanya mengurus gerakan dan gambar satu warga.
 2. **Koordinat NPC disimpan sebagai angka.** `map_x` dan `map_y` disimpan bersama data warga agar posisi terakhir dapat dipulihkan dari JSON.
-3. **Rute adalah tujuan aktivitas, bukan pathfinding final.** Prototipe ini memakai gerakan langsung menuju titik rumah, plaza, atau tempat kerja. Sistem navigasi grid dan penghindaran tabrakan akan dibuat pada tahap berikutnya.
+3. **Navigasi warga memakai grid A*.** Pathfinder membangun graf kecil sekali saat dibuat, menghindari sel bangunan, mencegah diagonal memotong sudut, dan mengembalikan jalur kosong jika titik awal/tujuan di luar peta atau tidak ada rute. Aktor tidak boleh memakai gerakan lurus sebagai fallback ketika pencarian gagal.
 4. **Visual placeholder dibuat dari bentuk 2D.** Tidak ada aset eksternal yang diperlukan untuk menguji skala peta dan alur gerak. Sprite final akan menggantikan bentuk ini.
 5. **Batas offline dibatasi.** Maksimal dua jam nyata diproses saat game dibuka kembali. Catch-up warga mengikuti batas yang sama, yaitu 10 hari game.
 
@@ -54,7 +54,7 @@ godot --headless --path . --script res://tests/smoke_test.gd
 godot --path .
 ~~~
 
-Smoke test memeriksa empat kerajaan, pergantian hari, konversi dan batas offline, 12 warga, ID unik, kingdom_id, koordinat peta, jadwal kerja pukul 09.00, catch-up warga, serta pemuatan skrip visual.
+Smoke test memeriksa empat kerajaan, pergantian hari, konversi dan batas offline, 12 warga, ID unik, kingdom_id, koordinat peta, jadwal kerja pukul 09.00, catch-up warga, pemuatan skrip visual, jalur yang menghindari bangunan, serta penolakan tujuan di luar peta.
 
 ## Status
 
